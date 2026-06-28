@@ -1,0 +1,10 @@
+<Solution>
+  <Project Path="allSpxItems/allSpxItems.csproj" />
+  <Project Path="Common/Common.csproj" />
+  <Project Path="DataAccess/DataAccess.csproj" />
+  <Project Path="DomainModels/DomainModels.csproj" />
+  <Project Path="DTOs/DTOs.csproj" />
+  <Project Path="External/External.csproj" Id="4bdd1c2f-c2a3-44c4-acb4-6ad05f359c3e" />
+  <Project Path="Mappers/Mappers.csproj" />
+  <Project Path="Services/Services.csproj" />
+</Solution>

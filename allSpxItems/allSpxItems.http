@@ -1,0 +1,6 @@
+@allSpxItems_HostAddress = http://localhost:5012
+
+GET {{allSpxItems_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
