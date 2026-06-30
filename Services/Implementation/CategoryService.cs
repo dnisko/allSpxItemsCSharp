@@ -19,7 +19,7 @@ namespace Services.Implementation
             _repo = repo;
             _mapper = mapper;
         }
-        public async Task<Common.Responses.CustomResponse<Common.Responses.PaginatedResult<CategoryDto>>> GetAllCategoriesAsync(CategoryPaginationParams paginationParams)
+        public async Task<CustomResponse<PaginatedResult<CategoryDto>>> GetAllCategoriesAsync(CategoryPaginationParams paginationParams)
         {
             var categories = await _repo.GetPagedAsync(paginationParams);
 

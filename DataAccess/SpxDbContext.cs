@@ -7,14 +7,36 @@ namespace DataAccess
     {
         public SpxDbContext(DbContextOptions<SpxDbContext> options) : base(options) { }
 
-        public DbSet<Product> Products { get; set; }
-        public DbSet<Category> Categories { get; set; }
-        public DbSet<ProductImage> ProductImages { get; set; }
-        public DbSet<ProductVariant> ProductVariants { get; set; }
+        public DbSet<Product> Products => Set<Product>();
+        public DbSet<Category> Categories => Set<Category>();
+        public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+        public DbSet<ProductVariant> ProductVariants => Set<ProductVariant>();
+        public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
+
+            //ProductCategory many-to-many relationship
+            modelBuilder.Entity<ProductCategory>()
+                .HasKey(pc => new
+                {
+                    pc.ProductId,
+                    pc.CategoryId
+                });
+
+            modelBuilder.Entity<ProductCategory>()
+                .HasOne(pc => pc.Product)
+                .WithMany(p => p.ProductCategories)
+                .HasForeignKey(pc => pc.ProductId);
+
+            modelBuilder.Entity<ProductCategory>()
+                .HasIndex(x => new { x.ProductId, x.CategoryId });
+
+            modelBuilder.Entity<ProductCategory>()
+                .HasOne(pc => pc.Category)
+                .WithMany(c => c.ProductCategories)
+                .HasForeignKey(pc => pc.CategoryId);
 
             // Product
             modelBuilder.Entity<Product>()
@@ -42,8 +64,8 @@ namespace DataAccess
             modelBuilder.Entity<Product>()
                 .Property(x => x.Tags)
                 .HasConversion(
-                    v => string.Join(',', v),
-                    v => v.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList()
+                    v => string.Join('|', v),
+                    v => v.Split('|', StringSplitOptions.RemoveEmptyEntries).ToList()
                 );
 
             // Images relation
@@ -53,6 +75,10 @@ namespace DataAccess
                 .HasForeignKey(x => x.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<ProductImage>()
+                .Property(x => x.Src)
+                .IsRequired();
+
             // Variants relation
             modelBuilder.Entity<ProductVariant>()
                 .HasOne(x => x.Product)
@@ -60,12 +86,24 @@ namespace DataAccess
                 .HasForeignKey(x => x.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
 
+            modelBuilder.Entity<ProductVariant>()
+                .Property(x => x.Price)
+                .HasPrecision(18, 2);
+
             // Indexes (VERY important for sync + search)
             modelBuilder.Entity<Product>()
                 .HasIndex(x => x.Handle);
 
+            modelBuilder.Entity<Product>()
+                .HasIndex(x => x.ShopifyId)
+                .IsUnique();
+
             modelBuilder.Entity<Category>()
                 .HasIndex(x => x.Handle);
+
+            modelBuilder.Entity<Category>()
+                .HasIndex(x => x.ShopifyId)
+                .IsUnique();
         }
     }
 }

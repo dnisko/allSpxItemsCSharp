@@ -9,6 +9,7 @@ namespace Services.Interfaces
     {
         Task<CustomResponse<PaginatedResult<ProductDto>>> GetAllProductsAsync(ProductPaginationParams paginationParams);
         Task<CustomResponse<ProductDto>> GetProductByIdAsync(long productId);
-        Task<CustomResponse<PaginatedResult<ProductDto>>> GetProductsByCategoryAsync(string categoryTag, ProductPaginationParams paginationParams);
+        Task<CustomResponse<PaginatedResult<ProductDto>>> GetProductsByCategoryAsync(long categoryId, ProductPaginationParams paginationParams);
+        Task<CustomResponse<PaginatedResult<ProductDto>>> SearchProductsAsync(ProductPaginationParams paginationParams);
     }
 }

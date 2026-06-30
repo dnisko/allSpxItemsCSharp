@@ -40,5 +40,10 @@ namespace External.Shopify
             //return await _http.GetFromJsonAsync<ShopifyCollectionsResponse>(
             //    $"collections.json?limit={limit}");
         }
+
+        public async Task<string> GetCollectionHtmlAsync(string handle)
+        {
+            return await _http.GetStringAsync($"collections/{handle}");
+        }
     }
 }

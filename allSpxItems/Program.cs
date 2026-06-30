@@ -33,6 +33,7 @@ namespace allSpxItems
             builder.Services.AddScoped<ICategoryService, CategoryService>();
             builder.Services.AddScoped<IShopifySyncService, ShopifySyncService>();
             builder.Services.AddScoped<IShopifyMapperService, ShopifyMapperService>();
+            builder.Services.AddScoped<ICatalogService, CatalogService>();
 
             // -------------------- Shopify Client --------------------
             builder.Services.AddHttpClient<IShopifyClient, ShopifyClient>(client =>
@@ -60,12 +61,26 @@ namespace allSpxItems
             {
                 client.BaseAddress = new Uri("https://spx.mk/");
             });
+            builder.Services.AddHttpClient("shopify_html", client =>
+            {
+                client.BaseAddress = new Uri("https://spx.mk/");
+
+                client.DefaultRequestHeaders.Add(
+                    "User-Agent",
+                    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0 Safari/537.36"
+                );
+
+                client.DefaultRequestHeaders.Add("Accept", "text/html,application/xhtml+xml");
+                client.DefaultRequestHeaders.Add("Accept-Language", "en-US,en;q=0.9");
+            });
 
             builder.Services.AddScoped<IShopifyMapperService, ShopifyMapperService>();
             builder.Services.AddScoped<IShopifySyncService, ShopifySyncService>();
+            builder.Services.AddScoped<ICollectionCrawlerService, CollectionCrawlerService>();
 
             builder.Services.AddScoped<IProductRepository, ProductRepository>();
             builder.Services.AddScoped<ICategoryRepository, CategoryRepository>();
+            builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
 
 
             var swaggerSettings = builder.Configuration.GetSection("Swagger");

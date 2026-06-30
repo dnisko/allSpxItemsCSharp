@@ -15,5 +15,10 @@ namespace DataAccess.Interfaces
 
         Task<PaginatedResult<T>> GetPagedAsync(BasePaginationParams paginationParams);
         Task UpsertRangeAsync(IEnumerable<T> entities);
+
+        IQueryable<T> Query();
+
+        Task AddRangeAsync(IEnumerable<T> entities);
+        Task DeleteAllAsync();
     }
 }

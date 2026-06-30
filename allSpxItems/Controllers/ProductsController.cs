@@ -62,19 +62,56 @@ namespace allSpxItems.Controllers
             }
         }
 
-        //[HttpGet("search")]
-        //public async Task<IActionResult> Search([FromQuery] string q)
-        //{
-        //    var result = await _productService.SearchProduct(q);
-        //    return Ok(result);
-        //}
-
         [HttpGet("category/{tag}")]
-        public async Task<IActionResult> ByCategory(string tag, [FromQuery] ProductPaginationParams paginationParams)
+        public async Task<IActionResult> ByCategory(long tag, [FromQuery] ProductPaginationParams paginationParams)
         {
             try
             {
                 var result = await _productService.GetProductsByCategoryAsync(tag, paginationParams);
+                return Response(result);
+            }
+            catch (ProductNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ProductDataException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (InternalServerErrorException ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpGet("{categoryId}/products")]
+        public async Task<IActionResult> GetProductsByCategory(long categoryId, [FromQuery] ProductPaginationParams paginationParams)
+        {
+            try
+            {
+                var result = await _productService.GetProductsByCategoryAsync(categoryId, paginationParams);
+                return Response(result);
+            }
+            catch (ProductNotFoundException ex)
+            {
+                return NotFound(ex.Message);
+            }
+            catch (ProductDataException ex)
+            {
+                return BadRequest(ex.Message);
+            }
+            catch (InternalServerErrorException ex)
+            {
+                return StatusCode(500, ex.Message);
+            }
+        }
+
+        [HttpGet("search")]
+        public async Task<IActionResult> Search([FromQuery] ProductPaginationParams paginationParams)
+        {
+            try
+            {
+                var result = await _productService.SearchProductsAsync(paginationParams);
                 return Response(result);
             }
             catch (ProductNotFoundException ex)

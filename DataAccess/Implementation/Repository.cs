@@ -154,9 +154,52 @@ namespace DataAccess.Implementation
                 else
                 {
                     _context.Entry(existing).CurrentValues.SetValues(entity);
+
+                    // 🔥 IMPORTANT: handle navigation properties manually
+                    UpdateCollections(existing, entity);
                 }
             }
 
+            await _context.SaveChangesAsync();
+        }
+
+        private void UpdateCollections<T>(T existing, T incoming) where T : class
+        {
+            var type = typeof(T);
+
+            foreach (var nav in type.GetProperties()
+                .Where(p => typeof(System.Collections.IEnumerable).IsAssignableFrom(p.PropertyType)
+                            && p.PropertyType != typeof(string)))
+            {
+                var existingValue = nav.GetValue(existing) as System.Collections.IList;
+                var incomingValue = nav.GetValue(incoming) as System.Collections.IList;
+
+                if (existingValue == null || incomingValue == null)
+                    continue;
+
+                existingValue.Clear();
+
+                foreach (var item in incomingValue)
+                {
+                    existingValue.Add(item);
+                }
+            }
+        }
+
+        public IQueryable<T> Query()
+        {
+            return _table.AsQueryable();
+        }
+
+        public async Task AddRangeAsync(IEnumerable<T> entities)
+        {
+            await _table.AddRangeAsync(entities);
+            await _context.SaveChangesAsync();
+        }
+
+        public async Task DeleteAllAsync()
+        {
+            _table.RemoveRange(_table);
             await _context.SaveChangesAsync();
         }
     }
